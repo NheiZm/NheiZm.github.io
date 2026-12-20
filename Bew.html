@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c"><title>AI Video Prompt Studio V5.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151a27;--panel2:#1c2333;--line:#2b3448;--text:#f3f5fb;--muted:#a4aec2;--accent:#8b7cff;--accent2:#55d6be}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30265a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.hero{padding:26px 0 22px}.eyebrow{color:var(--accent2);font-weight:750;letter-spacing:.13em;font-size:11px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:9px 0}.hero p{color:var(--muted);max-width:650px;margin:0}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(160deg,#191f30,#121724);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 45px #0003}.panel h2{font-size:17px;margin:0 0 15px}.field{margin:0 0 14px}.field label{display:block;font-size:12px;font-weight:700;color:#c7cee0;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #354057;border-radius:10px;background:#0e1320;color:var(--text);padding:11px 12px;font:inherit;outline:none}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}button{border:0;border-radius:11px;padding:12px 16px;font-weight:750;font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,#8b7cff,#6d5ce8);color:white;flex:1}.secondary{background:#252e42;color:#edf0fa;border:1px solid #3a4560}.output{margin-top:16px}.output pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c111c;border:1px solid var(--line);border-radius:12px;padding:16px;color:#e2e7f3;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:190px}.tabs{display:flex;gap:7px;margin:12px 0}.tab{background:#222a3c;color:#cbd2e3;padding:8px 13px;font-size:13px}.tab.active{background:#5548b8;color:white}.hint{font-size:12px;color:var(--muted)}.scene-editors{display:grid;gap:10px;margin:12px 0}.scene-card{background:#101624;border:1px solid #303b52;border-radius:12px;padding:13px}.scene-card h3{font-size:13px;margin:0 0 10px;color:#a99eff}.scene-card .field{margin-bottom:10px}.scene-card textarea{min-height:56px}.scene-card .two{gap:9px}
+
+
+.veo-status{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1220;color:#dce5f5;font-size:13px;margin:12px 0}.veo-results{display:grid;gap:12px;margin-top:12px}.veo-video-card{border:1px solid var(--line);background:#101624;border-radius:13px;padding:12px}.veo-video-card video{width:100%;max-height:480px;background:#000;border-radius:9px}.veo-video-card a{color:#b9adff}.veo-ref-list{font-size:12px;color:var(--muted)}
+.brief-output{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:100px;color:#e4e9f5;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.visual-timeline{display:flex;gap:10px;overflow-x:auto;padding:5px 2px 14px;scroll-snap-type:x proximity}.timeline-card{flex:0 0 min(245px,78vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:13px;background:#101624;padding:12px}.timeline-card .frame{height:108px;border-radius:9px;background:linear-gradient(135deg,#242d45,#161b2b);display:grid;place-items:center;color:#aeb9d0;font-size:12px;margin-bottom:10px;text-align:center;padding:8px}.timeline-card h4{margin:0 0 6px;font-size:13px}.timeline-card p{font-size:11px;color:var(--muted);margin:4px 0}.timeline-card button{width:100%;margin-top:8px}.image-prompt-list{display:grid;gap:10px}.image-prompt-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#101624}.image-prompt-card h4{margin:0 0 8px;font-size:13px;color:#b7aaff}.image-prompt-card pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;font:12px/1.55 system-ui;color:#e2e7f2}.timeline-card .scene-time{color:var(--accent2);font-weight:700}
+.divider{height:1px;background:var(--line);margin:18px 0}.subhead{font-size:14px;margin:0 0 12px;color:#dce2f2}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.actions button{flex:1 1 145px}.hint{font-size:12px;color:var(--muted)}.reference-preview{margin:10px 0 16px;padding:12px;border:1px dashed #46516b;border-radius:12px;background:#0e1320}.reference-preview img{display:block;max-width:100%;max-height:280px;object-fit:contain;margin:0 auto 8px;border-radius:8px}.footer{text-align:center;color:#7f8aa1;font-size:12px;margin-top:22px}@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:20px 13px 40px}.panel{padding:16px}.two{grid-template-columns:1fr 1fr}}@media(max-width:390px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">AI FILMMAKING WORKSPACE · V5.0</div><h1>Video Prompt Studio</h1><p>Turn a simple idea into a detailed, production-ready prompt for AI video generators. Set your scene, visual style, camera, lighting and sound — then copy your prompt.</p></header>
+<div class="layout">
+<section class="panel"><h2>01 · Scene & visual direction</h2>
+<div class="field"><label for="subject">SUBJECT / MAIN OBJECT</label><textarea id="subject">A motorcycle riding along a scenic mountain road</textarea></div>
+<div class="field"><label for="action">ACTION / WHAT HAPPENS?</label><textarea id="action">Riding smoothly through winding mountain roads</textarea></div>
+<div class="field"><label for="location">LOCATION / ENVIRONMENT</label><input id="location" value="Mountain road, lush tropical landscape"></div>
+<div class="field"><label for="style">VIDEO STYLE</label><select id="style"><option>Cinematic</option><option>Realistic / Photorealistic</option><option>Commercial / Advertisement</option><option>Travel / Adventure</option><option>Anime / Animation</option><option>Drone / Aerial cinematography</option><option>Documentary</option><option>Hollywood movie style</option></select></div>
+<div class="field"><label for="quality">VISUAL QUALITY</label><select id="quality"><option>Highly detailed, photorealistic</option><option>Ultra-realistic cinematic quality</option><option>Stylized animation</option><option>Premium commercial production</option><option>Documentary realism</option><option>Hollywood film production quality</option></select></div>
+<div class="field"><label for="mood">MOOD / ATMOSPHERE</label><select id="mood"><option>Epic and adventurous</option><option>Dramatic and emotional</option><option>Luxury and premium</option><option>Peaceful and relaxing</option><option>Dark and mysterious</option><option>Energetic and dynamic</option><option>Inspirational</option></select></div>
+</section>
+<section class="panel"><h2>02 · Camera & cinematography</h2>
+<div class="field"><label for="shot">CAMERA SHOT</label><select id="shot"><option>Tracking shot</option><option>Drone aerial shot</option><option>Establishing wide shot</option><option>Close-up shot</option><option>Extreme close-up</option><option>Medium shot</option><option>POV shot</option><option>Orbit shot</option><option>Dolly-in / Dolly-out</option><option>Follow shot</option><option>Static tripod shot</option><option>Crane shot</option></select></div>
+<div class="two"><div class="field"><label for="angle">CAMERA ANGLE</label><select id="angle"><option>Low angle</option><option>Eye-level</option><option>High angle</option><option>Bird's-eye view</option><option>Worm's-eye view</option><option>Over-the-shoulder</option><option>Dutch angle</option><option>Top-down</option></select></div><div class="field"><label for="lens">LENS</label><select id="lens"><option>35mm</option><option>16mm</option><option>24mm</option><option>50mm</option><option>85mm</option><option>135mm</option><option>Anamorphic lens</option></select></div></div>
+<div class="field"><label for="movement">CAMERA MOVEMENT</label><select id="movement"><option>Smooth cinematic movement</option><option>Slow motion</option><option>Fast dynamic movement</option><option>Handheld documentary movement</option><option>Smooth gimbal movement</option><option>FPV drone movement</option><option>Slow push-in</option><option>Whip pan</option><option>360-degree orbit</option></select></div>
+<div class="field"><label for="lighting">LIGHTING</label><select id="lighting"><option>Golden hour</option><option>Blue hour</option><option>Natural daylight</option><option>Soft cinematic lighting</option><option>Dramatic low-key lighting</option><option>Neon lighting</option><option>Studio lighting</option><option>Overcast natural lighting</option><option>Sunset backlight</option><option>Moonlight</option></select></div>
+<div class="two"><div class="field"><label for="duration">DURATION</label><select id="duration"><option>5 seconds</option><option selected>10 seconds</option><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option></select></div><div class="field"><label for="fps">FRAME RATE</label><select id="fps"><option>24 FPS</option><option>30 FPS</option><option>60 FPS</option></select></div></div>
+<div class="field"><label for="ratio">ASPECT RATIO</label><select id="ratio"><option>9:16 vertical — Reels / TikTok</option><option>16:9 landscape — YouTube</option><option>1:1 square</option><option>4:5 portrait</option></select></div>
+</section>
+<section class="panel"><h2>03 · Audio & negative prompt</h2><div class="field"><label for="audio">AUDIO DIRECTION</label><textarea id="audio">Cinematic background music and realistic ambient sound</textarea></div><div class="field"><label for="negative">NEGATIVE PROMPT</label><textarea id="negative">Distorted objects, unnatural movement, flickering, blurry subject, bad anatomy, text artifacts, watermark, low quality</textarea></div><div class="field"><label for="language">OUTPUT LANGUAGE</label><select id="language"><option value="both">English + Filipino</option><option value="en">English only</option><option value="fil">Filipino only</option></select></div><p class="hint">Tip: English prompts are often a useful default across video tools. Results and supported controls vary by platform.</p><div class="actions"><button class="primary" id="generate">✦ Generate prompt</button><button class="secondary" id="reset">Reset</button></div></section>
+<section class="panel" id="multiScenePanel">
+<h2>04 · Multi-scene storyboard generator</h2>
+<p class="hint">Turn one idea into a sequence of connected shots. Each scene can have its own action, camera setup and transition.</p>
+<div class="two">
+  <div class="field"><label for="sceneCount">NUMBER OF SCENES</label><select id="sceneCount"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+  <div class="field"><label for="sceneDuration">DURATION PER SCENE</label><select id="sceneDuration"><option>3 seconds</option><option selected>5 seconds</option><option>6 seconds</option><option>8 seconds</option><option>10 seconds</option></select></div>
+</div>
+<div class="field"><label for="storyArc">STORY FLOW</label><select id="storyArc"><option value="cinematic">Cinematic build-up → action → memorable ending</option><option value="product">Product reveal → details → hero shot</option><option value="travel">Establishing location → journey → scenic payoff</option><option value="documentary">Context → observation → conclusion</option><option value="custom">Custom sequence / preserve my scene order</option></select></div>
+<div class="field"><label for="continuity">CONTINUITY NOTES</label><textarea id="continuity">Keep the same subject identity, clothing, vehicle design, environment, color grade and visual details consistent across all scenes.</textarea></div>
+<div id="sceneEditors" class="scene-editors"></div>
+<div class="actions"><button class="secondary" id="refreshScenes" type="button">↻ Build scene fields</button><button class="primary" id="generateStoryboard" type="button">✦ Generate multi-scene prompt</button></div>
+<p class="hint">Tip: Describe one clear action per scene. The total runtime is calculated from the number of scenes × duration per scene.</p>
+</section>
+
+<section class="panel" id="referencePanel">
+<h2>05 · Image reference & character consistency</h2>
+<p class="hint">Add a reference image to preview it locally, then include clear instructions for your video AI to use the image as a visual guide.</p>
+<div class="field">
+ <label for="referenceImage">UPLOAD REFERENCE IMAGE</label>
+ <input id="referenceImage" type="file" accept="image/png,image/jpeg,image/webp">
+</div>
+<div id="referencePreviewWrap" class="reference-preview" hidden>
+ <img id="referencePreview" alt="Selected visual reference preview">
+ <div class="hint" id="referenceFileName"></div>
+ <button class="secondary" type="button" id="removeReference">Remove image</button>
+</div>
+<div class="two">
+ <div class="field"><label for="referenceRole">REFERENCE PURPOSE</label>
+  <select id="referenceRole">
+   <option>Use as the main subject / character reference</option>
+   <option>Use as a product / vehicle design reference</option>
+   <option>Use as a location / environment reference</option>
+   <option>Use as a style, lighting and color reference</option>
+   <option>Use as a composition / framing reference</option>
+  </select>
+ </div>
+ <div class="field"><label for="referenceStrength">REFERENCE PRIORITY</label>
+  <select id="referenceStrength"><option>High — preserve key visual details</option><option>Medium — use as inspiration, allow variation</option><option>Low — loose visual inspiration only</option></select>
+ </div>
+</div>
+<div class="field"><label for="referenceDetails">IMPORTANT DETAILS TO PRESERVE</label>
+<textarea id="referenceDetails" placeholder="Example: preserve the motorcycle's exact body shape, paint color, decals, wheel design and accessories."></textarea>
+</div>
+<div class="field"><label for="characterProfile">CHARACTER / SUBJECT CONSISTENCY PROFILE</label>
+<textarea id="characterProfile" placeholder="Describe fixed identity details: face, hairstyle, outfit, age range, body proportions, accessories, colors, vehicle details, etc."></textarea>
+</div>
+<div class="field"><label for="consistencyMode">CONSISTENCY MODE</label>
+<select id="consistencyMode"><option>Strict — keep identity and design unchanged across all scenes</option><option>Balanced — preserve identity while allowing natural expressions and movement</option><option>Flexible — allow creative variation between scenes</option></select>
+</div>
+<p class="hint">Privacy note: the selected image is previewed in this browser only. This standalone webpage does not upload the image to an AI video service. Upload the same reference image separately to your chosen video platform when supported.</p>
+</section>
+
+<section class="panel" id="v3Workspace">
+<h2>07 · V4.0 production workspace</h2>
+<p class="hint">Build a storyboard from a short idea, save reusable subject profiles, and keep your project settings together.</p>
+<div class="field">
+ <label for="storyIdea">ONE-SENTENCE VIDEO IDEA</label>
+ <textarea id="storyIdea" placeholder="Example: A red motorcycle rides through a misty mountain road at sunrise, then stops at a scenic viewpoint."></textarea>
+</div>
+<div class="two">
+ <div class="field"><label for="autoSceneCount">AUTO-GENERATE SCENES</label>
+  <select id="autoSceneCount"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+ </div>
+ <div class="field"><label for="autoArc">STORY STRUCTURE</label>
+  <select id="autoArc">
+   <option value="cinematic">Cinematic build-up</option>
+   <option value="product">Product showcase</option>
+   <option value="travel">Travel / adventure</option>
+   <option value="documentary">Documentary</option>
+   <option value="social">Fast-paced social reel</option>
+  </select>
+ </div>
+</div>
+<div class="actions"><button class="primary" type="button" id="autoStoryboard">✦ Create storyboard from idea</button></div>
+<p class="hint" id="autoStoryboardNote">This built-in generator uses structured templates and your idea text. It does not call an external AI model.</p>
+<div class="divider"></div>
+<h3 class="subhead">Reusable character / subject profiles</h3>
+<div class="two">
+ <div class="field"><label for="profileName">PROFILE NAME</label><input id="profileName" placeholder="e.g. Red Scrambler 400X"></div>
+ <div class="field"><label for="profileSelect">SAVED PROFILES</label><select id="profileSelect"><option value="">Choose saved profile</option></select></div>
+</div>
+<div class="actions">
+ <button class="secondary" type="button" id="saveProfile">Save current profile</button>
+ <button class="secondary" type="button" id="loadProfile">Load selected profile</button>
+ <button class="secondary" type="button" id="deleteProfile">Delete selected profile</button>
+</div>
+<div class="divider"></div>
+<h3 class="subhead">Project files</h3>
+<div class="actions">
+ <button class="secondary" type="button" id="saveProject">Save project in this browser</button>
+ <button class="secondary" type="button" id="loadProject">Load saved project</button>
+ <button class="secondary" type="button" id="exportStoryboard">Export storyboard (.txt)</button>
+ <button class="secondary" type="button" id="exportScenesCsv">Export scenes (.csv)</button>
+</div>
+<p class="hint">Projects and profiles are stored locally in this browser using local storage. They are not synced between devices or browsers. Export a copy for backup.</p>
+</section>
+
+<section class="panel" id="v4Director">
+<h2>08 · AI director & visual storyboard</h2>
+<p class="hint">Create a detailed director brief to paste into an AI assistant, generate a visual prompt for every scene, and review the sequence on a timeline.</p>
+<div class="actions">
+ <button class="primary" type="button" id="makeDirectorBrief">✦ Build AI director brief</button>
+ <button class="secondary" type="button" id="copyDirectorBrief">Copy director brief</button>
+</div>
+<pre id="directorBrief" class="brief-output">Your director brief will appear here. First create or edit your storyboard, then build the brief.</pre>
+<div class="divider"></div>
+<h3 class="subhead">Visual storyboard timeline</h3>
+<p class="hint">Each card represents one scene. Scene image prompts are written for image-generation tools; they are not rendered automatically by this offline webpage.</p>
+<div id="visualTimeline" class="visual-timeline"><p class="hint">Create a storyboard to display the scene timeline.</p></div>
+<div class="divider"></div>
+<h3 class="subhead">Scene image prompts</h3>
+<div class="field"><label for="imagePromptStyle">IMAGE FRAME STYLE</label>
+<select id="imagePromptStyle">
+ <option>Cinematic photorealistic film still</option>
+ <option>Premium commercial photography</option>
+ <option>Documentary still photography</option>
+ <option>Anime cinematic key visual</option>
+ <option>Travel editorial photography</option>
+ <option>Hollywood movie concept art</option>
+</select></div>
+<div class="actions">
+ <button class="primary" type="button" id="makeImagePrompts">Generate scene image prompts</button>
+ <button class="secondary" type="button" id="copyAllImagePrompts">Copy all image prompts</button>
+</div>
+<div id="imagePromptList" class="image-prompt-list"><p class="hint">Your scene-by-scene image prompts will appear here.</p></div>
+</section>
+
+<section class="panel" id="veoIntegration">
+<h2>10 · Google Veo video generation</h2>
+<p class="hint">Send a prompt and optional subject-reference images to Google Veo 3.1 through your secure backend. Google Cloud credentials stay on the server.</p>
+<div class="field">
+ <label for="veoAccessToken">STUDIO ACCESS TOKEN</label>
+ <input id="veoAccessToken" type="password" autocomplete="off" placeholder="Enter the access token configured on your backend">
+ <p class="hint">This is your private studio access token, not a Google API key. It is kept in this tab only.</p>
+</div>
+<div class="field"><label for="veoPrompt">VIDEO PROMPT</label>
+<textarea id="veoPrompt" rows="6" placeholder="Paste or generate your final Veo prompt here..."></textarea></div>
+<div class="actions">
+ <button class="secondary" type="button" id="useCurrentPrompt">Use generated prompt above</button>
+ <button class="secondary" type="button" id="checkVeoConnection">Check backend connection</button>
+</div>
+<div class="two">
+ <div class="field"><label for="veoModel">VEO MODEL</label>
+  <select id="veoModel">
+   <option value="veo-3.1-generate-001">Veo 3.1 · Quality</option>
+   <option value="veo-3.1-fast-generate-001">Veo 3.1 Fast · Faster generation</option>
+  </select>
+ </div>
+ <div class="field"><label for="veoDuration">CLIP DURATION</label>
+  <select id="veoDuration"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8" selected>8 seconds</option></select>
+ </div>
+</div>
+<div class="two">
+ <div class="field"><label for="veoAspect">ASPECT RATIO</label>
+  <select id="veoAspect"><option value="9:16">9:16 · Reels / TikTok</option><option value="16:9">16:9 · Landscape</option></select>
+ </div>
+ <div class="field"><label for="veoResolution">RESOLUTION</label>
+  <select id="veoResolution"><option value="720p">720p</option><option value="1080p" selected>1080p</option></select>
+ </div>
+</div>
+<div class="field"><label for="veoCount">NUMBER OF OUTPUTS</label>
+<select id="veoCount"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option></select></div>
+<div class="field">
+ <label>SUBJECT REFERENCE IMAGES (OPTIONAL · UP TO 3)</label>
+ <input id="veoReferenceImages" type="file" accept="image/png,image/jpeg" multiple>
+ <p class="hint">Veo reference-image mode is intended to guide one person, character or product. Use JPEG or PNG. Images are sent to your backend for this generation request.</p>
+ <div id="veoReferenceNames" class="hint">No Veo reference images selected.</div>
+</div>
+<div class="actions">
+ <button class="primary" type="button" id="generateVeo">▶ Generate with Veo</button>
+ <button class="secondary" type="button" id="clearVeoOutput">Clear result</button>
+</div>
+<div class="veo-status" id="veoStatus" aria-live="polite">Backend not checked yet.</div>
+<div id="veoVideoResults" class="veo-results"></div>
+<p class="hint">Generation is billable under your Google Cloud project. Review current pricing, quotas and model availability before generating multiple outputs.</p>
+</section>
+<section class="panel output"><h2>11 · Your generated prompt</h2><div class="tabs"><button class="tab active" data-tab="en">English</button><button class="tab" data-tab="fil">Filipino</button></div><pre id="result">Your prompt will appear here. Fill in your scene details, then select Generate prompt.</pre><div class="actions"><button class="primary" id="copy">Copy prompt</button><button class="secondary" id="download">Save .txt</button></div><p class="hint" id="status" aria-live="polite">Ready when you are.</p></section>
+</div><div class="footer">VIDEO PROMPT STUDIO · Google Veo Production Workspace · V5.0</div></main>
+<script>
+const $=id=>document.getElementById(id);let prompts={en:'',fil:''},active='en';
+function val(id){return $(id).value.trim()}
+function build(){const subject=val('subject'),action=val('action'),location=val('location'),style=val('style'),quality=val('quality'),mood=val('mood'),shot=val('shot'),angle=val('angle'),lens=val('lens'),movement=val('movement'),lighting=val('lighting'),duration=val('duration'),fps=val('fps'),ratio=val('ratio'),audio=val('audio'),negative=val('negative');
+prompts.en=`Create a ${duration} ${style.toLowerCase()} video featuring ${subject}. The subject is ${action.toLowerCase()}.\n\nENVIRONMENT: ${location}.\nVISUAL STYLE: ${quality}. Mood: ${mood}.\nCAMERA: ${shot}, ${angle} perspective, using a ${lens} lens.\nCAMERA MOVEMENT: ${movement}.\nLIGHTING: ${lighting}.\nTECHNICAL: ${ratio}, ${fps}.\nAUDIO: ${audio}.\n\nDIRECTOR'S INSTRUCTIONS: Create a visually coherent, professionally composed sequence with natural subject movement, realistic physics, consistent lighting, detailed textures, controlled camera motion, cinematic depth, and intentional composition. Maintain subject and environmental consistency throughout the entire shot. Make the result suitable for professional social media publishing. Adapt technical instructions to the capabilities of the selected AI video generator.\n\nNEGATIVE PROMPT: ${negative}.`;
+prompts.fil=`Gumawa ng ${duration} na ${style.toLowerCase()} na video tungkol sa ${subject}. Ang ginagawa ng subject ay: ${action}.\n\nLOKASYON: ${location}.\nVISUAL STYLE: ${quality}. Atmosphere: ${mood}.\nCAMERA: ${shot}, ${angle} perspective, ${lens} lens.\nCAMERA MOVEMENT: ${movement}.\nLIGHTING: ${lighting}.\nTECHNICAL: ${ratio}, ${fps}.\nAUDIO: ${audio}.\n\nDIREKSIYON: Panatilihing natural at consistent ang galaw ng subject, lighting, environment, at camera. Gumamit ng professional composition, realistic physics, detailed textures, cinematic depth, at maayos na visual storytelling. Iwasan ang unnatural movement at visual inconsistencies. I-optimize para sa social media publishing. I-adjust ang technical instructions ayon sa kakayahan ng AI video generator.\n\nNEGATIVE PROMPT: ${negative}.`;
+const lang=val('language');active=lang==='fil'?'fil':'en';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===active));$('result').textContent=lang==='both'?prompts.en+'\n\n━━━━━━━━ FILIPINO VERSION ━━━━━━━━\n\n'+prompts.fil:prompts[lang];$('status').textContent='Prompt generated. You can copy it or save it as a text file.';}
+$('generate').onclick=build;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{active=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('result').textContent=prompts[active]||'Generate a prompt first.'});
+$('copy').onclick=async()=>{const t=$('result').textContent;if(!prompts.en){$('status').textContent='Generate a prompt first.';return}try{await navigator.clipboard.writeText(t);$('status').textContent='Copied to clipboard.'}catch(e){$('status').textContent='Clipboard access unavailable. Select and copy the text manually.'}};
+$('download').onclick=()=>{if(!prompts.en){$('status').textContent='Generate a prompt first.';return}const blob=new Blob([$('result').textContent],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='video-prompt.txt';a.click();URL.revokeObjectURL(url)};
+$('reset').onclick=()=>{if(confirm('Reset all fields to the original example?'))location.reload()};
+
+const sceneDefaults = [
+  {name:'Opening / establish the scene',action:'Reveal the subject and establish the environment.',shot:'Establishing wide shot',move:'Slow cinematic push-in',transition:'Cut'},
+  {name:'Build-up / introduce movement',action:'The subject begins moving with clear, natural motion.',shot:'Medium tracking shot',move:'Smooth tracking movement',transition:'Match cut'},
+  {name:'Hero moment / final payoff',action:'Capture the most memorable, visually striking moment.',shot:'Low-angle hero shot',move:'Slow-motion push-in',transition:'Fade out'}
+];
+function sceneTemplate(i){
+ const d=sceneDefaults[i]||{name:`Scene ${i+1}`,action:'Continue the story with one clear action.',shot:'Medium shot',move:'Smooth cinematic movement',transition:'Cut'};
+ return `<div class="scene-card" data-scene="${i}">
+ <h3>SCENE ${String(i+1).padStart(2,'0')}</h3>
+ <div class="field"><label>SCENE TITLE</label><input class="sc-title" value="${d.name.replace(/"/g,'&quot;')}"></div>
+ <div class="field"><label>WHAT HAPPENS IN THIS SCENE?</label><textarea class="sc-action">${d.action}</textarea></div>
+ <div class="two">
+  <div class="field"><label>CAMERA SHOT</label><select class="sc-shot">${['Establishing wide shot','Wide shot','Medium shot','Medium tracking shot','Close-up','Extreme close-up','POV shot','Drone aerial shot','Low-angle hero shot','Over-the-shoulder','Orbit shot'].map(x=>`<option ${x===d.shot?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="field"><label>CAMERA MOVEMENT</label><select class="sc-move">${['Static controlled shot','Slow cinematic push-in','Smooth tracking movement','Slow-motion push-in','Pull-back reveal','Drone flyover','Orbit movement','Handheld documentary movement','Whip pan'].map(x=>`<option ${x===d.move?'selected':''}>${x}</option>`).join('')}</select></div>
+ </div>
+ <div class="field"><label>TRANSITION TO NEXT SCENE</label><select class="sc-transition">${['Cut','Match cut','Whip-pan transition','Dissolve','Fade','Speed ramp','Camera movement transition'].map(x=>`<option ${x===d.transition?'selected':''}>${x}</option>`).join('')}</select></div>
+ </div>`;
+}
+function renderScenes(){
+ const n=Number(val('sceneCount')),host=$('sceneEditors');
+ host.innerHTML=Array.from({length:n},(_,i)=>sceneTemplate(i)).join('');
+}
+function getScenes(){
+ return [...document.querySelectorAll('.scene-card')].map(card=>({
+  title:card.querySelector('.sc-title').value.trim(),
+  action:card.querySelector('.sc-action').value.trim(),
+  shot:card.querySelector('.sc-shot').value,
+  move:card.querySelector('.sc-move').value,
+  transition:card.querySelector('.sc-transition').value
+ }));
+}
+function makeStoryboard(languageCode){
+ const scenes=getScenes(),subject=val('subject'),location=val('location'),style=val('style'),quality=val('quality'),mood=val('mood'),lighting=val('lighting'),lens=val('lens'),fps=val('fps'),ratio=val('ratio'),audio=val('audio'),negative=val('negative'),continuity=val('continuity'),per=val('sceneDuration');
+ const total=scenes.length*Number.parseInt(per,10);
+ const sceneText=scenes.map((s,i)=>languageCode==='en'
+  ? `SCENE ${i+1} — ${s.title} (${per})\nAction: ${s.action}\nShot: ${s.shot}.\nCamera movement: ${s.move}.\nTransition to next scene: ${s.transition}.`
+  : `EKSENA ${i+1} — ${s.title} (${per})\nAksyon: ${s.action}\nKuha: ${s.shot}.\nGalaw ng camera: ${s.move}.\nTransition papunta sa susunod: ${s.transition}.`
+ ).join('\n\n');
+ if(languageCode==='en') return `Create a ${total}-second multi-scene ${style.toLowerCase()} video for social media, featuring ${subject}.\n\nGLOBAL ENVIRONMENT: ${location}.\nVISUAL QUALITY: ${quality}. Overall mood: ${mood}.\nGLOBAL LOOK: ${lighting} lighting, ${lens} lens character, ${ratio}, ${fps}.\n\nSTORYBOARD (${scenes.length} scenes, ${per} each):\n\n${sceneText}\n\nCONTINUITY & DIRECTOR'S NOTES: ${continuity} Maintain consistent subject appearance, proportions, wardrobe, props, location geography, lighting direction and color grade across every shot. Preserve logical screen direction and believable movement. Each scene should connect naturally to the next. Use intentional framing, realistic physics, clean composition and polished pacing. Treat the scenes as one coherent short-form video, not unrelated clips. Adapt instructions to the selected AI video platform's capabilities.\n\nAUDIO: ${audio}. Keep audio continuity across cuts and synchronize important sound cues with visible actions.\n\nNEGATIVE PROMPT: ${negative}. Avoid flicker, morphing, identity drift, inconsistent objects, warped geometry, jumpy motion, unwanted text and watermarks.`;
+ return `Gumawa ng ${total}-segundong multi-scene ${style.toLowerCase()} video para sa social media tungkol sa ${subject}.\n\nPANGKALAHATANG LOKASYON: ${location}.\nVISUAL QUALITY: ${quality}. Overall mood: ${mood}.\nGLOBAL LOOK: ${lighting} lighting, ${lens} lens character, ${ratio}, ${fps}.\n\nSTORYBOARD (${scenes.length} eksena, ${per} bawat isa):\n\n${sceneText}\n\nCONTINUITY AT DIREKSYON: ${continuity} Panatilihing pare-pareho ang itsura at identity ng subject, proportions, damit, props, lokasyon, direksyon ng ilaw at color grade sa lahat ng eksena. Siguraduhing lohikal ang direksyon ng galaw at natural ang transitions. Dapat magmukhang iisang magkakaugnay na short-form video ang lahat ng eksena, hindi magkakahiwalay na clips. Gumamit ng malinaw na composition, realistic physics at maayos na pacing. Iangkop ang instructions sa kakayahan ng napiling AI video platform.\n\nAUDIO: ${audio}. Panatilihin ang audio continuity sa bawat cut at itugma ang mahahalagang sound cue sa nakikitang aksyon.\n\nNEGATIVE PROMPT: ${negative}. Iwasan ang flicker, pagbabago ng identity, inconsistent na objects, distorted geometry, biglaang galaw, unwanted text at watermark.`;
+}
+$('refreshScenes').onclick=renderScenes;
+$('sceneCount').onchange=renderScenes;
+$('generateStoryboard').onclick=()=>{
+ if(!val('subject')){$('status').textContent='Please enter a subject first.';return}
+ const lang=val('language');
+ prompts.en=makeStoryboard('en');prompts.fil=makeStoryboard('fil');
+ active=lang==='fil'?'fil':'en';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===active));
+ $('result').textContent=lang==='both'?prompts.en+'\n\n━━━━━━━━ FILIPINO VERSION ━━━━━━━━\n\n'+prompts.fil:prompts[lang];
+ $('status').textContent=`Multi-scene storyboard generated: ${val('sceneCount')} scenes · ${Number(val('sceneCount'))*Number.parseInt(val('sceneDuration'),10)} seconds total.`;
+};
+renderScenes();
+
+
+// V2.0 — local reference-image preview and visual continuity instructions.
+let referenceObjectUrl = null;
+const referenceInput = $('referenceImage');
+if (referenceInput) {
+ referenceInput.addEventListener('change', () => {
+  const file = referenceInput.files && referenceInput.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+   $('status').textContent = 'Please choose a valid image file.';
+   referenceInput.value = '';
+   return;
+  }
+  if (referenceObjectUrl) URL.revokeObjectURL(referenceObjectUrl);
+  referenceObjectUrl = URL.createObjectURL(file);
+  $('referencePreview').src = referenceObjectUrl;
+  $('referenceFileName').textContent = `${file.name} · ${(file.size/1024/1024).toFixed(2)} MB · Preview only`;
+  $('referencePreviewWrap').hidden = false;
+  $('status').textContent = 'Reference image selected. Remember to upload it separately to your AI video platform.';
+ });
+ $('removeReference').onclick = () => {
+  if (referenceObjectUrl) URL.revokeObjectURL(referenceObjectUrl);
+  referenceObjectUrl = null;
+  referenceInput.value = '';
+  $('referencePreview').removeAttribute('src');
+  $('referencePreviewWrap').hidden = true;
+  $('status').textContent = 'Reference image removed.';
+ };
+}
+function referenceInstructions(languageCode) {
+ const role = val('referenceRole');
+ const priority = val('referenceStrength');
+ const details = val('referenceDetails') || 'Preserve the defining visual features visible in the uploaded reference.';
+ const profile = val('characterProfile') || 'Keep the subject recognizable and visually consistent with the reference image.';
+ const mode = val('consistencyMode');
+ const hasImage = referenceInput && referenceInput.files && referenceInput.files.length > 0;
+ if (languageCode === 'en') {
+  return `\n\nIMAGE REFERENCE GUIDANCE:\n${hasImage ? 'A reference image has been selected by the creator and must also be supplied directly to the chosen AI video platform if image-reference input is supported.' : 'No image file is attached to this prompt. If visual matching is required, upload a reference image directly to the chosen AI video platform.'}\nReference role: ${role}. Reference priority: ${priority}. Preserve: ${details}\nSUBJECT CONSISTENCY PROFILE: ${profile}\nCONSISTENCY MODE: ${mode}. Maintain recognizable identity, stable proportions, wardrobe / design, colors, accessories and signature details across all scenes. Do not invent unnecessary changes to the subject.`;
+ }
+ return `\n\nGABAY SA IMAGE REFERENCE:\n${hasImage ? 'May napiling reference image ang creator. I-upload din ang mismong larawan sa AI video platform kung suportado nito ang image-reference input.' : 'Walang image file na nakakabit sa prompt na ito. Kung kailangan ng visual matching, mag-upload ng reference image direkta sa AI video platform.'}\nGamit ng reference: ${role}. Priority: ${priority}. Mga detalyeng dapat panatilihin: ${details}\nSUBJECT CONSISTENCY PROFILE: ${profile}\nCONSISTENCY MODE: ${mode}. Panatilihing makikilala at consistent ang identity, proportions, damit / design, kulay, accessories at mahahalagang detalye sa lahat ng eksena. Huwag magdagdag ng hindi kailangang pagbabago sa subject.`;
+}
+// Wrap existing builders so V2 reference guidance is included in both standard and storyboard outputs.
+const originalBuild = build;
+build = function() {
+ originalBuild();
+ if (prompts.en) {
+  prompts.en += referenceInstructions('en');
+  prompts.fil += referenceInstructions('fil');
+  const lang = val('language');
+  $('result').textContent = lang === 'both'
+   ? prompts.en + '\n\n━━━━━━━━ FILIPINO VERSION ━━━━━━━━\n\n' + prompts.fil
+   : prompts[lang];
+ }
+};
+const originalMakeStoryboard = makeStoryboard;
+makeStoryboard = function(languageCode) {
+ return originalMakeStoryboard(languageCode) + referenceInstructions(languageCode);
+};
+
+
+// V3.0 — template-based idea-to-storyboard, reusable profiles, local project save/load and exports.
+const V3_KEYS = {profiles:'avps_v3_profiles', project:'avps_v3_project'};
+function safeStoreGet(key, fallback) {
+ try { const raw=localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+ catch(e) { return fallback; }
+}
+function safeStoreSet(key, value) {
+ try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+ catch(e) { $('status').textContent='Browser storage is unavailable or full. Export a backup instead.'; return false; }
+}
+function readProfileForm() {
+ return {
+  name: $('profileName').value.trim(),
+  characterProfile: $('characterProfile').value.trim(),
+  referenceDetails: $('referenceDetails').value.trim(),
+  referenceRole: val('referenceRole'),
+  referenceStrength: val('referenceStrength'),
+  consistencyMode: val('consistencyMode')
+ };
+}
+function refreshProfileSelect() {
+ const profiles=safeStoreGet(V3_KEYS.profiles,[]);
+ const select=$('profileSelect'), current=select.value;
+ select.innerHTML='<option value="">Choose saved profile</option>'+profiles.map((p,i)=>`<option value="${i}">${String(p.name||'Unnamed profile').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');
+ if(current && profiles[Number(current)]) select.value=current;
+}
+function downloadText(filename, content, mime='text/plain;charset=utf-8') {
+ const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function autoStoryboard() {
+ const idea=$('storyIdea').value.trim();
+ if(!idea){$('status').textContent='Enter a one-sentence video idea first.';return;}
+ const count=Number(val('autoSceneCount')),arc=val('autoArc');
+ const words=idea.replace(/[.!?]+$/,'');
+ const flows={
+  cinematic:[
+   ['Establishing reveal','Reveal the full environment and introduce the main subject.','Establishing wide shot','Slow cinematic push-in','Cut'],
+   ['Subject introduction','Show defining details of the subject with a deliberate visual reveal.','Medium shot','Smooth tracking movement','Match cut'],
+   ['Action begins','Show the main action clearly, with believable movement and purposeful framing.','Medium tracking shot','Smooth tracking movement','Cut'],
+   ['Dynamic highlight','Capture the strongest action beat with expressive camera movement.','Low-angle hero shot','Slow-motion push-in','Dissolve'],
+   ['Emotional detail','Focus on a meaningful detail or reaction that adds story and atmosphere.','Close-up','Slow cinematic push-in','Cut'],
+   ['Final hero frame','End on a memorable composition that gives the video a polished finish.','Wide shot','Pull-back reveal','Fade']
+  ],
+  product:[
+   ['Product reveal','Introduce the product with a clean, premium hero reveal.','Establishing wide shot','Slow cinematic push-in','Cut'],
+   ['Design details','Show materials, shape, finish and distinctive product details.','Extreme close-up','Slow cinematic push-in','Match cut'],
+   ['Feature in action','Demonstrate the product being used in a clear and believable way.','Medium shot','Smooth tracking movement','Cut'],
+   ['Lifestyle context','Place the product naturally in its intended lifestyle or environment.','Wide shot','Orbit movement','Dissolve'],
+   ['Premium hero shot','Present the product as the unmistakable visual centerpiece.','Low-angle hero shot','Orbit movement','Fade']
+  ],
+  travel:[
+   ['Destination establishing shot','Reveal the destination and its surrounding landscape.','Drone aerial shot','Drone flyover','Cut'],
+   ['Journey begins','Show the subject entering or moving through the location.','Wide shot','Smooth tracking movement','Match cut'],
+   ['Immersive detail','Capture a close visual detail that conveys the atmosphere of the place.','Close-up','Slow cinematic push-in','Cut'],
+   ['Adventure highlight','Show the most dynamic or exciting moment of the journey.','POV shot','Smooth tracking movement','Dissolve'],
+   ['Scenic payoff','Finish with a wide scenic composition and a sense of arrival.','Drone aerial shot','Pull-back reveal','Fade']
+  ],
+  documentary:[
+   ['Context and setting','Establish the setting and introduce the subject naturally.','Establishing wide shot','Static controlled shot','Cut'],
+   ['Observation','Observe the subject performing the central activity without exaggeration.','Medium shot','Handheld documentary movement','Cut'],
+   ['Close detail','Show an important detail that helps explain the story.','Close-up','Slow cinematic push-in','Match cut'],
+   ['Human perspective','Capture a natural reaction, interaction or meaningful moment.','Over-the-shoulder','Handheld documentary movement','Cut'],
+   ['Closing reflection','End with a clear concluding image that reinforces the story.','Wide shot','Slow cinematic push-in','Fade']
+  ],
+  social:[
+   ['Instant hook','Open with the most attention-grabbing visual moment to stop the scroll.','Close-up','Whip pan','Cut'],
+   ['Quick reveal','Reveal the full subject and establish what the viewer is watching.','Wide shot','Fast dynamic movement','Whip-pan transition'],
+   ['Main action','Show the key action with energetic, readable framing.','Medium tracking shot','Smooth tracking movement','Speed ramp'],
+   ['Detail punch-in','Highlight one memorable detail with a quick visual emphasis.','Extreme close-up','Slow-motion push-in','Cut'],
+   ['Final payoff','Finish with the strongest hero image and a clean ending frame.','Low-angle hero shot','Pull-back reveal','Fade']
+  ]
+ };
+ const base=flows[arc]||flows.cinematic;
+ const scenes=Array.from({length:count},(_,i)=>{
+  const item=base[Math.min(i,base.length-1)];
+  let title=item[0],action=item[1];
+  if(i===0) action+=` Overall concept: ${words}.`;
+  else if(i===count-1) action+=` Bring the concept to a satisfying visual conclusion: ${words}.`;
+  else action+=` Continue the same story and subject: ${words}.`;
+  return {title,action,shot:item[2],move:item[3],transition:item[4]};
+ });
+ $('sceneCount').value=String(count);
+ renderScenes();
+ [...document.querySelectorAll('.scene-card')].forEach((card,i)=>{
+  const sc=scenes[i];card.querySelector('.sc-title').value=sc.title;
+  card.querySelector('.sc-action').value=sc.action;
+  card.querySelector('.sc-shot').value=sc.shot;
+  card.querySelector('.sc-move').value=sc.move;
+  card.querySelector('.sc-transition').value=sc.transition;
+ });
+ $('subject').value=words;
+ $('action').value='A connected sequence of scenes that develops the idea from opening to final payoff.';
+ $('status').textContent=`Storyboard structure created: ${count} scenes. Review and customize each scene before generating the final prompt.`;
+}
+function collectProject() {
+ const ids=['subject','action','location','style','quality','mood','shot','angle','lens','movement','lighting','duration','fps','ratio','audio','negative','language','sceneCount','sceneDuration','storyArc','continuity','referenceRole','referenceStrength','referenceDetails','characterProfile','consistencyMode','storyIdea','autoSceneCount','autoArc','profileName'];
+ const fields={};ids.forEach(id=>{const el=$(id);if(el)fields[id]=el.value;});
+ return {version:'3.0',savedAt:new Date().toISOString(),fields,scenes:getScenes()};
+}
+function applyProject(project) {
+ if(!project || !project.fields) throw new Error('Invalid project file.');
+ Object.entries(project.fields).forEach(([id,value])=>{const el=$(id);if(el)el.value=value;});
+ renderScenes();
+ if(Array.isArray(project.scenes)) {
+  [...document.querySelectorAll('.scene-card')].forEach((card,i)=>{
+   const sc=project.scenes[i];if(!sc)return;
+   card.querySelector('.sc-title').value=sc.title||'';
+   card.querySelector('.sc-action').value=sc.action||'';
+   card.querySelector('.sc-shot').value=sc.shot||'Medium shot';
+   card.querySelector('.sc-move').value=sc.move||'Smooth cinematic movement';
+   card.querySelector('.sc-transition').value=sc.transition||'Cut';
+  });
+ }
+}
+$('autoStoryboard').onclick=autoStoryboard;
+$('saveProfile').onclick=()=>{
+ const profile=readProfileForm();if(!profile.name){$('status').textContent='Enter a profile name first.';return;}
+ const profiles=safeStoreGet(V3_KEYS.profiles,[]);const idx=profiles.findIndex(p=>p.name.toLowerCase()===profile.name.toLowerCase());
+ if(idx>=0)profiles[idx]=profile;else profiles.push(profile);
+ if(safeStoreSet(V3_KEYS.profiles,profiles)){refreshProfileSelect();$('profileSelect').value=String(profiles.findIndex(p=>p.name===profile.name));$('status').textContent='Subject profile saved in this browser.';}
+};
+$('loadProfile').onclick=()=>{
+ const i=Number($('profileSelect').value),profiles=safeStoreGet(V3_KEYS.profiles,[]);
+ if(!$('profileSelect').value || !profiles[i]){$('status').textContent='Choose a saved profile first.';return;}
+ const p=profiles[i];$('profileName').value=p.name||'';$('characterProfile').value=p.characterProfile||'';$('referenceDetails').value=p.referenceDetails||'';
+ ['referenceRole','referenceStrength','consistencyMode'].forEach(k=>{if(p[k])$(k).value=p[k];});
+ $('status').textContent=`Loaded profile: ${p.name}. Upload its reference image separately if needed.`;
+};
+$('deleteProfile').onclick=()=>{
+ const i=Number($('profileSelect').value),profiles=safeStoreGet(V3_KEYS.profiles,[]);
+ if(!$('profileSelect').value || !profiles[i]){$('status').textContent='Choose a saved profile first.';return;}
+ profiles.splice(i,1);if(safeStoreSet(V3_KEYS.profiles,profiles)){refreshProfileSelect();$('status').textContent='Saved profile deleted.';}
+};
+$('saveProject').onclick=()=>{
+ const project=collectProject();
+ if(safeStoreSet(V3_KEYS.project,project))$('status').textContent='Project saved in this browser. Export a backup if you want to move it to another device.';
+};
+$('loadProject').onclick=()=>{
+ const project=safeStoreGet(V3_KEYS.project,null);
+ if(!project){$('status').textContent='No saved project found in this browser.';return;}
+ try{applyProject(project);$('status').textContent='Saved project loaded.';}catch(e){$('status').textContent='Could not load the saved project.';}
+};
+$('exportStoryboard').onclick=()=>{
+ const project=collectProject(),scenes=project.scenes;
+ const content=`AI VIDEO PROMPT STUDIO — PROJECT EXPORT\nSaved: ${project.savedAt}\nIdea: ${$('storyIdea').value}\nSubject: ${val('subject')}\nLocation: ${val('location')}\nStyle: ${val('style')}\n\n${scenes.map((s,i)=>`SCENE ${i+1}: ${s.title}\nAction: ${s.action}\nShot: ${s.shot}\nMovement: ${s.move}\nTransition: ${s.transition}`).join('\n\n')}\n\nContinuity: ${val('continuity')}\nCharacter profile: ${val('characterProfile')}\nReference notes: ${val('referenceDetails')}`;
+ downloadText('video-storyboard.txt',content);
+ $('status').textContent='Storyboard text exported.';
+};
+$('exportScenesCsv').onclick=()=>{
+ const scenes=getScenes(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['Scene,Title,Action,Camera shot,Camera movement,Transition',...scenes.map((s,i)=>[i+1,s.title,s.action,s.shot,s.move,s.transition].map(q).join(','))].join('\r\n');
+ downloadText('video-scenes.csv',csv,'text/csv;charset=utf-8');
+ $('status').textContent='Scene list exported as CSV.';
+};
+refreshProfileSelect();
+
+
+// V4.0 — director brief, scene-by-scene image prompts and visual timeline.
+let latestDirectorBrief='';
+let latestImagePrompts=[];
+function escapeHTML(value) {
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function currentSceneData(){return getScenes();}
+function renderVisualTimeline(){
+ const scenes=currentSceneData(),host=$('visualTimeline'),per=Number.parseInt(val('sceneDuration')||'5',10);
+ if(!scenes.length){host.innerHTML='<p class="hint">Create a storyboard to display the scene timeline.</p>';return;}
+ let offset=0;
+ host.innerHTML=scenes.map((sc,i)=>{
+  const start=offset;offset+=per;
+  return `<article class="timeline-card">
+   <div class="frame">SCENE ${String(i+1).padStart(2,'0')}<br>${escapeHTML(sc.shot)}</div>
+   <h4>${escapeHTML(sc.title||'Untitled scene')}</h4>
+   <p class="scene-time">${start}s – ${offset}s · ${per}s</p>
+   <p>${escapeHTML(sc.action)}</p>
+   <p>Camera: ${escapeHTML(sc.move)}</p>
+   <p>Transition: ${escapeHTML(sc.transition)}</p>
+   <button class="secondary" type="button" data-edit-scene="${i}">Edit scene ${i+1}</button>
+  </article>`;
+ }).join('');
+ host.querySelectorAll('[data-edit-scene]').forEach(btn=>btn.onclick=()=>{
+  const i=Number(btn.dataset.editScene),card=document.querySelectorAll('.scene-card')[i];
+  if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.style.outline='2px solid var(--accent)';setTimeout(()=>card.style.outline='',1600);}
+ });
+}
+function buildDirectorBrief(){
+ const scenes=currentSceneData(),idea=$('storyIdea').value.trim()||val('subject'),per=Number.parseInt(val('sceneDuration')||'5',10);
+ if(!idea){$('status').textContent='Add a video idea or subject first.';return;}
+ latestDirectorBrief=`AI VIDEO DIRECTOR BRIEF — READY TO PASTE INTO AN AI ASSISTANT\n\nROLE\nAct as an experienced film director, cinematographer, storyboard artist and short-form video editor. Develop the following concept into a cohesive, production-ready social video plan. Do not invent facts about real people, brands or locations.\n\nCORE IDEA\n${idea}\n\nPRODUCTION SETTINGS\nStyle: ${val('style')}\nVisual quality: ${val('quality')}\nMood: ${val('mood')}\nLocation: ${val('location')}\nAspect ratio: ${val('ratio')}\nFrame rate: ${val('fps')}\nLighting: ${val('lighting')}\nLens character: ${val('lens')}\nAudio direction: ${val('audio')}\n\nSCENE-BY-SCENE DRAFT (${scenes.length} scenes, approximately ${per} seconds each)\n${scenes.map((s,i)=>`SCENE ${i+1}: ${s.title}\nAction: ${s.action}\nShot: ${s.shot}\nCamera movement: ${s.move}\nTransition: ${s.transition}`).join('\n\n')}\n\nCONTINUITY REQUIREMENTS\n${val('continuity')}\nSubject identity / design profile: ${val('characterProfile')||'Preserve the same recognizable subject throughout.'}\nReference notes: ${val('referenceDetails')||'Use any supplied reference image only for its selected reference purpose.'}\nConsistency mode: ${val('consistencyMode')}\n\nTASK\n1. Refine the story into a clear beginning, middle and ending while preserving the core idea.\n2. Improve each scene with specific visual action, composition, camera placement, lens intent, lighting and transition.\n3. Keep subject identity, wardrobe, props, geography, screen direction and color grade consistent.\n4. Avoid impossible camera moves, conflicting actions and unnecessary scene complexity.\n5. Return a numbered storyboard table with scene duration, visual description, camera direction, sound cue and transition.\n6. Write one standalone text-to-video prompt per scene and one concise master continuity prompt.\n7. Flag any detail that needs clarification rather than guessing.\n\nNEGATIVE GUIDANCE\n${val('negative')}\n\nMake the output practical for AI video tools. Do not claim that a video or image has been rendered.`;
+ $('directorBrief').textContent=latestDirectorBrief;
+ $('status').textContent='AI director brief created. Paste it into your preferred AI assistant for AI-assisted refinement.';
+}
+function makeSceneImagePrompt(scene,i,styleChoice){
+ const globalSubject=val('subject')||$('storyIdea').value.trim();
+ const details=val('referenceDetails')||'Maintain the established subject design and recognizable details.';
+ const profile=val('characterProfile')||'Keep subject identity and proportions consistent with the other frames.';
+ return `SCENE ${i+1} — ${scene.title}\n\nCreate a single ${styleChoice.toLowerCase()} that visualizes this exact storyboard moment: ${scene.action}\n\nSUBJECT: ${globalSubject}.\nENVIRONMENT: ${val('location')}.\nCOMPOSITION: ${scene.shot}; ${val('angle')} perspective; ${val('lens')} lens aesthetic. Place the subject clearly within a deliberate, readable composition suitable for ${val('ratio')} video.\nLIGHTING & COLOR: ${val('lighting')} lighting; ${val('mood')} atmosphere; ${val('quality')}.\nVISUAL CONTINUITY: ${profile} ${details} Match the same character / subject design, wardrobe, colors, proportions, props, environment and visual treatment across every storyboard frame.\nSTORY MOMENT: Show one frozen instant from this scene, not a collage and not multiple panels. Leave visual breathing room for motion and camera movement in the later video stage.\nOUTPUT: Clean, coherent, high-quality storyboard keyframe. No captions, labels, borders, UI, watermarks or random text.\nAVOID: ${val('negative')}.`;
+}
+function generateSceneImagePrompts(){
+ const scenes=currentSceneData();
+ if(!scenes.length){$('status').textContent='Create scenes first.';return;}
+ const styleChoice=val('imagePromptStyle');
+ latestImagePrompts=scenes.map((scene,i)=>({title:scene.title||`Scene ${i+1}`,prompt:makeSceneImagePrompt(scene,i,styleChoice)}));
+ $('imagePromptList').innerHTML=latestImagePrompts.map((item,i)=>`<article class="image-prompt-card"><h4>SCENE ${i+1} — ${escapeHTML(item.title)}</h4><pre>${escapeHTML(item.prompt)}</pre><button class="secondary" type="button" data-copy-image-prompt="${i}">Copy scene ${i+1} image prompt</button></article>`).join('');
+ $('imagePromptList').querySelectorAll('[data-copy-image-prompt]').forEach(btn=>btn.onclick=async()=>{
+  const item=latestImagePrompts[Number(btn.dataset.copyImagePrompt)];
+  try{await navigator.clipboard.writeText(item.prompt);$('status').textContent=`Copied image prompt for ${item.title}.`;}
+  catch(e){$('status').textContent='Clipboard unavailable. Select and copy the prompt manually.';}
+ });
+ $('status').textContent=`Created ${latestImagePrompts.length} scene image prompts. Use them in your preferred image generator.`;
+}
+$('makeDirectorBrief').onclick=buildDirectorBrief;
+$('copyDirectorBrief').onclick=async()=>{
+ if(!latestDirectorBrief){$('status').textContent='Build the director brief first.';return;}
+ try{await navigator.clipboard.writeText(latestDirectorBrief);$('status').textContent='Director brief copied.';}
+ catch(e){$('status').textContent='Clipboard unavailable. Select and copy the brief manually.';}
+};
+$('makeImagePrompts').onclick=generateSceneImagePrompts;
+$('copyAllImagePrompts').onclick=async()=>{
+ if(!latestImagePrompts.length){$('status').textContent='Generate scene image prompts first.';return;}
+ const all=latestImagePrompts.map((x,i)=>`SCENE ${i+1} — ${x.title}\n${x.prompt}`).join('\n\n====================\n\n');
+ try{await navigator.clipboard.writeText(all);$('status').textContent='All scene image prompts copied.';}
+ catch(e){$('status').textContent='Clipboard unavailable. Copy prompts individually from the cards.';}
+};
+// Keep timeline in sync when the scene count is rebuilt or a storyboard is generated.
+const previousRenderScenes=renderScenes;
+renderScenes=function(){previousRenderScenes();renderVisualTimeline();};
+const previousAutoStoryboard=autoStoryboard;
+autoStoryboard=function(){previousAutoStoryboard();renderVisualTimeline();};
+$('generateStoryboard').addEventListener('click',()=>setTimeout(renderVisualTimeline,0));
+$('refreshScenes').addEventListener('click',()=>setTimeout(renderVisualTimeline,0));
+$('sceneCount').addEventListener('change',()=>setTimeout(renderVisualTimeline,0));
+renderVisualTimeline();
+
+
+// V5.0 — Google Veo backend integration. No Google credentials are exposed to this page.
+const veoState={jobId:null, pollTimer:null, videoUrls:[]};
+function veoToken(){return $('veoAccessToken').value.trim();}
+function veoHeaders(){return {'Content-Type':'application/json','X-Studio-Token':veoToken()};}
+function veoStatus(message){$('veoStatus').textContent=message;}
+function clearVeoVideos(){
+ veoState.videoUrls.forEach(u=>URL.revokeObjectURL(u));veoState.videoUrls=[];
+ $('veoVideoResults').innerHTML='';
+}
+$('useCurrentPrompt').onclick=()=>{
+ const generated=$('result').textContent.trim();
+ if(!generated || generated.startsWith('Your prompt will appear')){veoStatus('Generate a prompt first, or paste one into the Video Prompt field.');return;}
+ $('veoPrompt').value=generated;veoStatus('Copied your generated prompt into the Veo input.');
+};
+$('veoReferenceImages').addEventListener('change',()=>{
+ const files=[...$('veoReferenceImages').files];
+ $('veoReferenceNames').textContent=files.length?files.map(f=>`${f.name} (${(f.size/1024/1024).toFixed(2)} MB)`).join(' · '):'No Veo reference images selected.';
+ if(files.length>3)veoStatus('Please select no more than 3 reference images.');
+});
+async function checkVeoBackend(){
+ try{
+  const r=await fetch('/api/health');
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Backend health check failed');
+  veoStatus(data.configured?'Backend online. Google Veo configuration is present.':'Backend online, but Google Cloud configuration is incomplete.');
+ }catch(e){veoStatus('Cannot reach the V5 backend. Deploy/run the backend and open this page from the same server. Details: '+e.message);}
+}
+$('checkVeoConnection').onclick=checkVeoBackend;
+function fileAsBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+  reader.onerror=()=>reject(new Error('Could not read reference image.'));
+  reader.readAsDataURL(file);
+ });
+}
+async function pollVeoJob(jobId){
+ try{
+  const r=await fetch(`/api/veo/jobs/${encodeURIComponent(jobId)}`,{headers:{'X-Studio-Token':veoToken()}});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Could not check generation status.');
+  if(data.state==='running'){
+   veoStatus('Veo is rendering your video. This may take a few minutes. Checking again shortly…');
+   veoState.pollTimer=setTimeout(()=>pollVeoJob(jobId),12000);return;
+  }
+  if(data.state==='failed'){veoStatus('Generation failed: '+(data.error||'Unknown provider error'));return;}
+  if(data.state==='succeeded'){
+   veoStatus('Video generation completed. Loading your video…');
+   const urls=data.videos||[];
+   for(let i=0;i<urls.length;i++){
+    const response=await fetch(`/api/veo/jobs/${encodeURIComponent(jobId)}/download/${i}`,{headers:{'X-Studio-Token':veoToken()}});
+    if(!response.ok)throw new Error('Video completed, but download failed.');
+    const blob=await response.blob(),url=URL.createObjectURL(blob);veoState.videoUrls.push(url);
+    const card=document.createElement('div');card.className='veo-video-card';
+    const heading=document.createElement('p');heading.textContent=`Generated video ${i+1}`;card.appendChild(heading);
+    const video=document.createElement('video');video.controls=true;video.playsInline=true;video.src=url;card.appendChild(video);
+    const link=document.createElement('a');link.href=url;link.download=`veo-video-${i+1}.mp4`;link.textContent='Download MP4';card.appendChild(link);
+    $('veoVideoResults').appendChild(card);
+   }
+   veoStatus(`Completed: ${urls.length} video(s) generated.`);
+  }
+ }catch(e){veoStatus('Status check error: '+e.message);}
+}
+$('generateVeo').onclick=async()=>{
+ clearTimeout(veoState.pollTimer);clearVeoVideos();
+ const prompt=$('veoPrompt').value.trim(),token=veoToken(),files=[...$('veoReferenceImages').files];
+ if(!token){veoStatus('Enter the Studio Access Token supplied by your backend administrator.');return;}
+ if(!prompt){veoStatus('Enter a video prompt first.');return;}
+ if(files.length>3){veoStatus('Veo accepts up to 3 subject reference images in this workflow.');return;}
+ try{
+  veoStatus('Preparing your request…');
+  const refs=[];
+  for(const file of files){
+   if(!['image/jpeg','image/png'].includes(file.type))throw new Error('Reference images must be JPEG or PNG.');
+   if(file.size>10*1024*1024)throw new Error('Each reference image must be 10 MB or smaller.');
+   refs.push({mimeType:file.type,bytesBase64Encoded:await fileAsBase64(file)});
+  }
+  const payload={
+   prompt,model:$('veoModel').value,durationSeconds:Number($('veoDuration').value),
+   aspectRatio:$('veoAspect').value,resolution:$('veoResolution').value,
+   sampleCount:Number($('veoCount').value),referenceImages:refs,
+   negativePrompt:val('negative')
+  };
+  veoStatus('Submitting request to Google Veo…');
+  const response=await fetch('/api/veo/generate',{method:'POST',headers:veoHeaders(),body:JSON.stringify(payload)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Veo request failed.');
+  veoState.jobId=data.jobId;veoStatus('Request accepted. Veo generation has started. Job: '+data.jobId);
+  pollVeoJob(data.jobId);
+ }catch(e){veoStatus('Could not start generation: '+e.message);}
+};
+$('clearVeoOutput').onclick=()=>{clearTimeout(veoState.pollTimer);clearVeoVideos();veoStatus('Veo result cleared.');};
+
+</script></body></html>
